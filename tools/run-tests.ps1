@@ -2,8 +2,9 @@
 #   .\tools\run-tests.ps1              all tests
 #   .\tools\run-tests.ps1 -Only esign  tests whose file name contains "esign"
 # A test may start with a line "// open: <file in testfiles>" to open that file first.
+# -SkipMissingFiles (used on GitHub): tests that need testfiles\ are skipped, with a SKIP line, when that folder is not there.
 # Exit code = number of failed checks (0 = everything passed).
-param([string]$Only, [string]$Exe = "$PSScriptRoot\..\build\Preview.exe", [int]$Timeout = 120)
+param([string]$Only, [string]$Exe = "$PSScriptRoot\..\build\Preview.exe", [int]$Timeout = 120, [switch]$SkipMissingFiles)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path "$PSScriptRoot\.."
 $testfiles = Join-Path $root 'testfiles\'
@@ -16,9 +17,14 @@ $installed = Get-Process Preview -ErrorAction SilentlyContinue | Where-Object { 
 
 $prelude = "const TESTFILES = '" + $testfiles.Replace('\', '\\') + "';`n" + (Get-Content "$PSScriptRoot\tests\_harness.js" -Raw -Encoding UTF8)
 $tests = Get-ChildItem "$PSScriptRoot\tests\*.js" | Where-Object { $_.Name -notlike '_*' -and (-not $Only -or $_.Name -like "*$Only*") }
-$failed = 0; $passed = 0
+$failed = 0; $passed = 0; $skipped = 0
 foreach ($t in $tests) {
   $src = Get-Content $t.FullName -Raw -Encoding UTF8
+  if ($SkipMissingFiles -and -not (Test-Path $testfiles) -and $src -cmatch '(?m)^// open: |\bTESTFILES\b') {
+    $skipped++; Write-Host "== $($t.BaseName)" -ForegroundColor Cyan
+    Write-Host '  SKIP needs the sample documents in testfiles\, which are not in git' -ForegroundColor Yellow
+    continue
+  }
   $open = $null
   if ($src -match '(?m)^// open: (.+?)\s*$') { $open = Join-Path $testfiles $Matches[1] }
   Get-Process Preview -ErrorAction SilentlyContinue | Stop-Process -Force
@@ -45,5 +51,6 @@ Remove-Item Env:PREVIEW_EVAL, Env:PREVIEW_TRACE -ErrorAction SilentlyContinue
 Get-Process Preview -ErrorAction SilentlyContinue | Stop-Process -Force
 if ($installed) { Start-Process $installed -ArgumentList '--background' }
 Write-Host ''
-Write-Host "$passed passed, $failed failed" -ForegroundColor $(if ($failed) { 'Red' } else { 'Green' })
+Write-Host "$passed passed, $failed failed$(if ($skipped) { ", $skipped test files skipped" })" -ForegroundColor $(if ($failed) { 'Red' } else { 'Green' })
+if (-not ($passed + $failed)) { Write-Host 'No check ran at all' -ForegroundColor Red; exit 1 }
 exit $failed

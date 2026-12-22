@@ -15,7 +15,7 @@ Fast document viewer and PDF editor for Windows (PDF, Office, images; PDF editin
 - All UI tests: `.\tools\run-tests.ps1` (or `-Only <name>`), after `.\build.ps1`. Each test in
   `tools\tests` uses `check(name, ok, detail)` from `_harness.js`; prints PASS/FAIL, exit code =
   failures. Needs the local `testfiles\` folder (EU DSS and DigiDoc signature samples); git does
-  not track it, so it exists only on my PC.
+  not track it, so it exists only on my PC; GitHub runs the tests with `-SkipMissingFiles`, which skips the ones that need it.
 - One test / screenshot: `.\tools\snap.ps1 -File <doc> -Out <png> -Script tools\tests\<name>.js`
   (sets `PREVIEW_EVAL`, which `host/DocTab.cs` runs after the page loads). Set `PREVIEW_TRACE=1`
   to get `mark()` results in `%LOCALAPPDATA%\Preview\trace.txt`. In PowerShell put the
