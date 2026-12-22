@@ -24,8 +24,7 @@ Fast document viewer and PDF editor for Windows (PDF, Office, images; PDF editin
 - Install for me: run `dist\Preview-<ver>-Setup.exe` (per-user, HKCU file types, no admin).
   A security product blocks HKLM ProgIDs, so Settings can't list Preview as a default app.
 - Browser preview of `app/`: launch config `preview-web` in `C:\Dev\.claude\launch.json`.
-- Release (ask first, outward-facing): bump `version.txt`, `.\build.ps1 -Setup`, then
-  `gh release create v<ver> dist\Preview-<ver>-Setup.exe --title "Preview <ver>" --notes "..."`.
+- Release (ask first, outward-facing): `C:\Dev\claude-workspace\PROJECTS\claude-code\release.md`.
 
 ## Never read or search
 - `build/`, `dist/`, `obj/`, `pkg/` (build output, ~90 MB).
