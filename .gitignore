@@ -1,3 +1,15 @@
+# Secrets (never auto-commit these)
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.p12
+*.kdbx
+id_rsa*
+id_ed25519*
+credentials*.json
+
 build/
 dist/
 obj/
