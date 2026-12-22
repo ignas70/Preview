@@ -29,7 +29,7 @@ Fast document viewer and PDF editor for Windows (PDF, Office, images; PDF editin
 ## Never read or search
 - `build/`, `dist/`, `obj/`, `pkg/` (build output, ~90 MB).
 - `app/lib/` (vendored libraries) except a targeted grep.
-- `testfiles/` (sample documents, may be private).
+- `testfiles/` (sample documents, may be private). Copied daily to `%USERPROFILE%\Reference\dev-data`.
 
 ## Conventions
 - UI is English and must look like my other apps (Shot, APFS Reader): see "UI and UX"
